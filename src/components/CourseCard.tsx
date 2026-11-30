@@ -85,6 +85,11 @@ export default function CourseCard({
     }
   };
 
+  // Show 1 mode at a time: hide default static cards while Live CIT-U WITS mode is active
+  if (!isLiveWits && loadContext?.witsSession) {
+    return null;
+  }
+
   const normalizedQuery = loadContext?.searchQuery.trim().toLowerCase() ?? "";
   const matchesQuery =
     !normalizedQuery ||

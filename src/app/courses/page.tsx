@@ -48,7 +48,7 @@ export default function CoursesPage() {
 
           {/* Two-column Enrollment Checkout Layout */}
           <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
-            {/* Left Column: Search/Live WITS + Course Cards + Live Weekly Schedule */}
+            {/* Left Column: Search/Live WITS + Course Cards */}
             <div className="min-w-0 space-y-5">
               <LoadSummaryBar />
 
@@ -71,12 +71,15 @@ export default function CoursesPage() {
                   />
                 ))}
               </section>
-
-              <WeeklyScheduleGrid />
             </div>
 
             {/* Right Column: Sticky Enrollment Checkout Slip */}
             <EnrollmentCheckout />
+          </div>
+
+          {/* Full-Width Amie-Inspired Weekly Schedule */}
+          <div className="mt-8">
+            <WeeklyScheduleGrid />
           </div>
 
           {/* Quiet Footer */}

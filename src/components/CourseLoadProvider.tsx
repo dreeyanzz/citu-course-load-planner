@@ -468,6 +468,14 @@ export function CourseLoadProvider({ children }: { children: ReactNode }) {
       ? catalogRes.data.items
       : [];
 
+    // Clear static default selections when entering Live CIT-U WITS mode
+    setEnrolledMap({});
+    dropListenersRef.current.forEach((listeners) => {
+      listeners.forEach((listener) => listener());
+    });
+    setFilterMode("all");
+    setSearchQuery("");
+
     setWitsSession({
       sid: token,
       studentName:
@@ -485,6 +493,12 @@ export function CourseLoadProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const disconnectWits = useCallback(() => {
+    setEnrolledMap({});
+    dropListenersRef.current.forEach((listeners) => {
+      listeners.forEach((listener) => listener());
+    });
+    setFilterMode("all");
+    setSearchQuery("");
     setWitsSession(null);
     setWitsCatalog([]);
     setLiveCourses([]);
