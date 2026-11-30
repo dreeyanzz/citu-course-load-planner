@@ -40,7 +40,7 @@ export default function CoursesPage() {
               Pick sections, preview schedule &amp; check out.
             </h1>
             <p className="mt-2 text-sm leading-relaxed text-muted sm:text-base">
-              Choose your preferred section for each CIT-U BS CpE course—or
+              Choose your preferred section for each CIT-U BSCpE course—or
               connect your CIT-U WITS account to pull live offerings directly
               from CIT-U.
             </p>

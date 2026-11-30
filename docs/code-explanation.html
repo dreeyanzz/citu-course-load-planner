@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Course Load Planner — Code Explanation</title>
+  <style>
+    @page {
+      size: letter;
+      margin: 0.75in 0.8in;
+    }
+
+    body {
+      font-family: Georgia, "Times New Roman", serif;
+      color: #111;
+      background: #fff;
+      line-height: 1.55;
+      font-size: 10.5pt;
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 24px 20px 40px;
+    }
+
+    @media print {
+      body {
+        padding: 0;
+        max-width: none;
+      }
+      pre {
+        break-inside: avoid;
+      }
+    }
+
+    h1 {
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 17pt;
+      font-weight: 700;
+      margin: 0 0 8px 0;
+    }
+
+    .meta {
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 9.5pt;
+      line-height: 1.6;
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #ccc;
+    }
+
+    .meta a {
+      color: #111;
+    }
+
+    h2 {
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 12pt;
+      font-weight: 700;
+      margin: 20px 0 6px 0;
+    }
+
+    p {
+      margin: 0 0 9px 0;
+    }
+
+    ul {
+      margin: 4px 0 10px 20px;
+      padding: 0;
+    }
+
+    li {
+      margin-bottom: 4px;
+    }
+
+    code {
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 9pt;
+    }
+
+    pre {
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 8.5pt;
+      line-height: 1.45;
+      background: #f5f5f5;
+      border: 1px solid #ddd;
+      padding: 10px 12px;
+      margin: 8px 0 12px 0;
+      overflow-x: auto;
+    }
+  </style>
+</head>
+<body>
+  <h1>Course Load Planner</h1>
+
+  <div class="meta">
+    <div><strong>Name:</strong> Adrian Seth M. Tabotabo</div>
+    <div><strong>Section:</strong> BSCpE 3 – H1</div>
+    <div>
+      <strong>Deployed URL:</strong>
+      <a href="https://citu-course-load-planner.vercel.app">https://citu-course-load-planner.vercel.app</a>
+      (<a href="https://citu-course-load-planner.vercel.app/courses">/courses</a>)
+    </div>
+    <div>
+      <strong>Repository:</strong>
+      <a href="https://github.com/dreeyanzz/citu-course-load-planner">https://github.com/dreeyanzz/citu-course-load-planner</a>
+    </div>
+  </div>
+
+  <h2>1. List Rendering and Enrollment</h2>
+  <p>
+    In <code>src/app/courses/page.tsx</code>, the page is kept as a Next.js Server Component (no
+    <code>"use client"</code> directive). The four CIT-U BSCpE courses (<code>CPEPE361/SD</code>,
+    <code>CPE363</code>, <code>CPE361</code>, and <code>CPE463</code>) are stored as objects with unique
+    <code>id</code> values in <code>CORE_CPE_COURSES</code>. Calling <code>.map()</code> iterates through the
+    array and returns a new array of <code>&lt;CourseCard /&gt;</code> elements, passing each course's
+    <code>code</code>, <code>title</code>, <code>units</code>, and section details as props while using
+    <code>key={course.id}</code> so React tracks each card's identity and state stably across re-renders.
+  </p>
+
+  <pre><code>// src/app/courses/page.tsx
+{CORE_CPE_COURSES.map((course, index) => (
+  &lt;CourseCard
+    key={course.id}
+    code={course.code}
+    title={course.title}
+    units={course.units}
+    lecUnits={course.lecUnits}
+    labUnits={course.labUnits}
+    prerequisites={course.prerequisites}
+    term={course.term}
+    sections={course.sections}
+    index={index}
+  /&gt;
+))}</code></pre>
+
+  <p>
+    <code>src/components/CourseCard.tsx</code> starts with <code>"use client";</code> on Line 1 because React
+    hooks (<code>useState</code>, <code>useEffect</code>) and browser click handlers (<code>onClick</code>) cannot
+    run inside Server Components. The component defines a TypeScript <code>CourseCardProps</code> interface for
+    <code>code</code>, <code>title</code>, and <code>units</code>, and initializes independent state via
+    <code>const [isEnrolled, setIsEnrolled] = useState(false)</code>. Clicking the button runs
+    <code>handleToggleEnrollment</code>, flipping <code>isEnrolled</code> to <code>!isEnrolled</code> and syncing
+    the selected section to the study load context. React re-renders only that card, toggling the
+    <code>Active Load</code> badge and switching the button label via a ternary expression between
+    <code>Enroll Now</code> and <code>Enrolled (Click to Drop)</code>.
+  </p>
+
+  <pre><code>// src/components/CourseCard.tsx
+"use client";
+
+export interface CourseCardProps {
+  code: string;
+  title: string;
+  units: number;
+  sections?: CourseSectionOption[];
+}
+
+export default function CourseCard({ code, title, units, sections = [] }: CourseCardProps) {
+  const [isEnrolled, setIsEnrolled] = useState(false);
+
+  const handleToggleEnrollment = () => {
+    const nextState = !isEnrolled;
+    setIsEnrolled(nextState);
+    syncWithSection(nextState, activeSection);
+  };
+
+  return (
+    &lt;motion.button type="button" onClick={handleToggleEnrollment}&gt;
+      {isEnrolled ? "Enrolled (Click to Drop)" : "Enroll Now"}
+    &lt;/motion.button&gt;
+  );
+}</code></pre>
+
+  <h2>2. Personal Feature</h2>
+  <p>
+    I extended the planner into a CIT-U Study Load Checkout flow with four connected behaviors:
+  </p>
+  <ul>
+    <li><strong>Section picker:</strong> Each course card lets the student choose between available sections (e.g., <code>H1</code>, <code>H2</code>) with schedule, room, instructor, and open slots. Switching sections while enrolled updates the checkout slip and schedule immediately.</li>
+    <li><strong>Enrollment checkout slip and conflict detection:</strong> Displays selected courses, total units against a 24-unit cap, lecture/lab unit split, per-course drop buttons, automatic schedule overlap warnings, and a printable Unofficial Study Load Slip modal.</li>
+    <li><strong>Weekly schedule grid:</strong> Plots enrolled sections on a full-width timetable with a <code>Compact | Full</code> toggle (auto-hiding empty days and trimming unused hours) and click-to-focus course highlighting.</li>
+    <li><strong>Search, status filter, and optional live WITS sync:</strong> Filters courses by keyword and status (<code>All</code>, <code>Enrolled</code>, <code>Available</code>), and supports pulling live CIT-U offerings when the Wildcat One browser extension is installed while remaining usable without a login.</li>
+  </ul>
+
+  <p>
+    In <code>src/components/CourseLoadProvider.tsx</code>, live unit totals are computed with
+    <code>Array.prototype.reduce()</code>, filtering uses <code>.toLowerCase().includes()</code> and
+    <code>.filter()</code>, and schedule conflicts are detected by comparing minute-from-midnight intervals on
+    shared days:
+  </p>
+
+  <pre><code>// src/components/CourseLoadProvider.tsx
+const enrolledUnits = enrolledCourses.reduce((sum, item) => sum + item.units, 0);
+
+const overlapsTime =
+  slotA.startMinutes &lt; slotB.endMinutes &amp;&amp; slotB.startMinutes &lt; slotA.endMinutes;
+for (const day of slotA.days) {
+  if (slotB.days.includes(day)) {
+    conflicts.push({ courseA: a.code, courseB: b.code, day });
+  }
+}</code></pre>
+
+  <p>
+    <strong>Testing on the live app:</strong> I opened
+    <a href="https://citu-course-load-planner.vercel.app">https://citu-course-load-planner.vercel.app</a> and
+    <code>/courses</code> in a private window without logging in, verified all four cards load cleanly, enrolled
+    and dropped cards independently, switched sections while enrolled to confirm live updates on the checkout slip
+    and weekly grid, verified conflict warnings and the confirmation slip modal, and checked desktop
+    (<code>1280px</code>) and mobile (<code>390px</code>) viewports for zero horizontal scrolling.
+  </p>
+
+  <h2>3. AI Use Declaration</h2>
+  <p>
+    <strong>Tools used:</strong> Google Antigravity (Gemini).
+  </p>
+  <p>
+    <strong>Where it helped:</strong> Scaffolding the Next.js App Router project, implementing Tailwind CSS styling
+    and Framer Motion transitions, writing the weekly timetable overlap layout, debugging a React hydration
+    attribute mismatch with the browser extension, and deploying to Vercel.
+  </p>
+  <p>
+    <strong>Verification and adaptation:</strong> I grounded the course codes, titles, lecture/lab units, rooms,
+    and schedules in authentic CIT-U BSCpE data from my <code>wildcat-one</code> project, directed all layout and
+    visual changes (light-mode palette, single-mode catalog view, and Wildcat One-style schedule grid), ran
+    <code>npm run lint</code> and <code>npm run build</code> after edits, and tested every feature live on the
+    deployed URL.
+  </p>
+</body>
+</html>
