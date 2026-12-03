@@ -53,12 +53,12 @@ const WILDCAT_COURSE_COLORS = [
     roomText: "#733608",
   },
   {
-    bg: "#F1EAFB",
-    accent: "#7C3AED",
-    textPrimary: "#261047",
-    textSecondary: "#4B2B7A",
-    roomBg: "#E2D4F8",
-    roomText: "#4C1D95",
+    bg: "#E6F4F1",
+    accent: "#0F766E",
+    textPrimary: "#0A3632",
+    textSecondary: "#1B5953",
+    roomBg: "#CCE9E3",
+    roomText: "#115E59",
   },
   {
     bg: "#FDECE6",
@@ -318,11 +318,11 @@ export default function WeeklyScheduleGrid() {
       <div className="overflow-x-auto pb-1">
         <div
           onClick={() => activeFocusCode && setFocusedCode(null)}
-          className="flex min-w-[640px] w-full overflow-hidden rounded-xl border-2 border-border bg-surface text-xs shadow-[0_2px_10px_rgba(25,24,22,0.04)]"
+          className="flex min-w-[640px] w-full overflow-hidden rounded-lg border border-border bg-surface text-xs"
         >
           {/* Time Column (.schedule-time-col) */}
-          <div className="w-[78px] shrink-0 border-r-2 border-border bg-gradient-to-r from-surface-subtle to-background">
-            <div className="border-b-2 border-border bg-gradient-to-b from-surface-subtle to-background px-2 py-2.5 text-center text-[12.5px] font-semibold text-foreground">
+          <div className="w-[78px] shrink-0 border-r border-border bg-surface-subtle/60">
+            <div className="border-b border-border bg-surface-subtle px-2 py-2.5 text-center text-[12px] font-semibold text-foreground">
               Time
             </div>
             <div
@@ -351,7 +351,7 @@ export default function WeeklyScheduleGrid() {
               ].join(" ")}
             >
               {/* Day Header (.day-header) */}
-              <div className="border-b-2 border-border bg-gradient-to-b from-surface-subtle to-background px-2 py-2.5 text-center text-[12.5px] font-semibold text-foreground">
+              <div className="border-b border-border bg-surface-subtle px-2 py-2.5 text-center text-[12px] font-semibold text-foreground">
                 {day.label}
               </div>
 

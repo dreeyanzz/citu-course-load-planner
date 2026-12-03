@@ -246,11 +246,11 @@ export default function LoadSummaryBar() {
     );
   }
 
-  // MODE 1: Default Planner Mode (single filter bar + 4 server-mapped BS CpE cards)
+  // MODE 1: Default Planner Mode (clean borderless toolbar row — zero box-in-box nesting)
   return (
     <section
       aria-label="Filter courses"
-      className="flex flex-col gap-3 rounded-xl border border-border bg-surface p-3.5 sm:flex-row sm:items-center sm:justify-between"
+      className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between"
     >
       <div className="relative flex-1">
         <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-subtle" />
@@ -258,9 +258,9 @@ export default function LoadSummaryBar() {
           type="text"
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          placeholder="Filter by code, title, section, room, or instructor..."
+          placeholder="Search by code, title, section, or room..."
           aria-label="Filter courses"
-          className="w-full rounded-lg border border-border bg-background py-2 pl-9 pr-8 text-sm text-foreground placeholder:text-subtle transition-colors focus:border-maroon focus:bg-surface focus:outline-none"
+          className="min-h-[40px] w-full rounded-md border border-border bg-surface py-2 pl-9 pr-8 text-sm text-foreground placeholder:text-subtle transition-colors focus:border-maroon focus:outline-none"
         />
         {searchQuery && (
           <button
@@ -278,7 +278,7 @@ export default function LoadSummaryBar() {
         <div
           role="tablist"
           aria-label="Filter courses by enrollment status"
-          className="inline-flex self-start rounded-lg border border-border bg-surface-subtle p-1 sm:self-auto"
+          className="inline-flex self-start rounded-md border border-border bg-surface-subtle p-1 sm:self-auto"
         >
           {STATUS_TABS.map((option) => {
             const isActive = filterMode === option.id;
@@ -290,7 +290,7 @@ export default function LoadSummaryBar() {
                 aria-selected={isActive}
                 onClick={() => setFilterMode(option.id)}
                 className={[
-                  "relative cursor-pointer rounded-md px-3 py-1 text-xs font-medium transition-colors",
+                  "relative min-h-[32px] cursor-pointer rounded px-3 py-1 text-xs font-medium transition-colors",
                   isActive
                     ? "text-foreground"
                     : "text-muted hover:text-foreground",
@@ -304,7 +304,7 @@ export default function LoadSummaryBar() {
                         ? { duration: 0 }
                         : transitions.springTab
                     }
-                    className="absolute inset-0 rounded-md border border-border/70 bg-surface shadow-[0_1px_2px_rgba(25,24,22,0.05)]"
+                    className="absolute inset-0 rounded border border-border/70 bg-surface shadow-[0_1px_2px_rgba(20,19,18,0.05)]"
                   />
                 )}
                 <span className="relative z-10">{option.label}</span>

@@ -55,7 +55,7 @@ export default function EnrollmentCheckout() {
     <>
       <aside
         aria-label="Enrollment checkout slip"
-        className="rounded-xl border border-border bg-surface p-5 lg:sticky lg:top-6"
+        className="rounded-lg border border-border bg-surface p-5 lg:sticky lg:top-20"
       >
         {/* Slip Header */}
         <div className="flex items-start justify-between gap-3 border-b border-border pb-4">

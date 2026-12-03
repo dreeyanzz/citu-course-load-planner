@@ -1,21 +1,21 @@
 @import "tailwindcss";
 
 :root {
-  /* Warm Architectural Paper — Harmonious Light Mode */
-  --background: #faf9f6;
+  /* Architectural Warm Paper Light System + Official CIT-U Maroon (cit.edu) */
+  --background: #f7f6f3;
   --surface: #ffffff;
-  --surface-subtle: #f4f2ed;
-  --foreground: #191816;
-  --muted: #656059;
-  --subtle: #8f8980;
-  --border: #e6e2da;
-  --border-strong: #d3cdc2;
+  --surface-subtle: #f0eee9;
+  --foreground: #141312;
+  --muted: #5c5852;
+  --subtle: #858078;
+  --border: #e4e0d8;
+  --border-strong: #ccc6bc;
 
-  /* Official CIT-U Brand Palette (from cit.edu) */
+  /* Official CIT-U Brand Palette (from cit.edu) — zero violet */
   --citu-maroon: #8a252c;
   --citu-maroon-hover: #701d23;
   --citu-maroon-tint: #fbf3f4;
-  --citu-maroon-border: #e3c8ca;
+  --citu-maroon-border: #e2c5c8;
   --citu-gold: #f4c522;
   --citu-gold-deep: #b7941a;
 }
@@ -53,4 +53,10 @@ body {
 ::selection {
   background-color: var(--citu-maroon-tint);
   color: var(--citu-maroon);
+}
+
+/* Crisp keyboard focus ring across all interactive controls */
+:focus-visible {
+  outline: 2px solid var(--citu-maroon);
+  outline-offset: 2px;
 }

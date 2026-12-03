@@ -29,7 +29,6 @@ export default function CourseCard({
   prerequisites = [],
   sections = [],
   isLiveWits = false,
-  index = 0,
 }: CourseCardProps) {
   const [isEnrolled, setIsEnrolled] = useState(false);
   const [selectedSectionId, setSelectedSectionId] = useState<string>(
@@ -114,16 +113,12 @@ export default function CourseCard({
   return (
     <motion.article
       layout={!shouldReduceMotion}
-      initial={shouldReduceMotion ? false : { opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{
-        ...transitions.spring,
-        delay: shouldReduceMotion ? 0 : Math.min(index, 6) * 0.035,
-      }}
+      whileHover={shouldReduceMotion ? undefined : { y: -2 }}
+      transition={transitions.springSnappy}
       className={[
-        "flex flex-col justify-between gap-4 rounded-xl border p-4 sm:p-5 transition-colors duration-150",
+        "flex flex-col justify-between gap-4 rounded-lg border p-5 transition-colors duration-150",
         isEnrolled
-          ? "border-maroon-border bg-maroon-tint/50"
+          ? "border-maroon-border bg-maroon-tint/65"
           : "border-border bg-surface hover:border-border-strong",
       ].join(" ")}
     >
@@ -236,7 +231,7 @@ export default function CourseCard({
         transition={transitions.springSnappy}
         aria-pressed={isEnrolled}
         className={[
-          "flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-maroon",
+          "flex min-h-[40px] w-full cursor-pointer items-center justify-center gap-1.5 rounded-md px-3.5 py-2 text-xs font-semibold transition-colors duration-150",
           isEnrolled
             ? "border border-maroon-border bg-surface text-maroon hover:bg-maroon hover:text-white"
             : "bg-foreground text-surface hover:bg-maroon",
