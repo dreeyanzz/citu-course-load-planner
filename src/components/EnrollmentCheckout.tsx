@@ -263,10 +263,6 @@ export default function EnrollmentCheckout() {
             </span>
             {!hasConflicts && <ArrowRight className="h-4 w-4" />}
           </motion.button>
-
-          <p className="mt-2.5 text-center text-[11px] text-subtle">
-            Instant study load slip · No login required
-          </p>
         </div>
       </aside>
 
