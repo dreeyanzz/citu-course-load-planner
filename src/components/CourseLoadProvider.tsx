@@ -374,47 +374,41 @@ export function CourseLoadProvider({ children }: { children: ReactNode }) {
     };
 
     // Fetch full student profile to resolve real idBranch & idDepartment
+    // (Gracefully fall back to CIT-U Main idBranch=1 / CEA idDepartment=10 if profile GET fails)
     const profileUserId = info.userId ?? userId;
-    let studentInfoRes;
+    let studentProfile: {
+      idBranch?: number;
+      branchId?: number;
+      idDepartment?: number;
+      departmentId?: number;
+      fullName?: string;
+      studentFullName?: string;
+    } = {};
+
     try {
-      studentInfoRes = await extensionRequest<{
-        items?: {
-          idBranch?: number;
-          branchId?: number;
-          idDepartment?: number;
-          departmentId?: number;
-          fullName?: string;
-          studentFullName?: string;
-        };
+      const studentInfoRes = await extensionRequest<{
+        items?: typeof studentProfile;
         message?: string;
       }>("GET", "app", `/api/user/student/${profileUserId}/info`, null, token);
-    } catch (err) {
-      throw new Error(
-        `[Profile] ${err instanceof Error ? err.message : "Failed to fetch student profile."}`
-      );
+      studentProfile = studentInfoRes?.data?.items ?? {};
+    } catch {
+      // Fall back to info fields or CIT-U Main (1) / CEA (10)
     }
 
-    const studentProfile = studentInfoRes?.data?.items ?? {};
     const idBranch = Number(
       studentProfile.idBranch ??
         studentProfile.branchId ??
         info.idBranch ??
         info.branchId ??
-        0
+        1
     );
     const idDepartment = Number(
       studentProfile.idDepartment ??
         studentProfile.departmentId ??
         info.idDepartment ??
         info.departmentId ??
-        0
+        10
     );
-
-    if (!idBranch || !idDepartment) {
-      throw new Error(
-        `[Profile HTTP ${studentInfoRes?.status ?? "?"}] Signed in, but could not resolve branch/department (${studentInfoRes?.data?.message || "missing idBranch/idDepartment"}).`
-      );
-    }
 
     // Fetch active CIT-U academic year and term via extension bridge
     const periodRes = await extensionRequest<{

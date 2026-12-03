@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { Check, Clock, MapPin, Plus, User } from "lucide-react";
+import { Check, Plus } from "lucide-react";
 import { useCourseLoad } from "@/components/CourseLoadProvider";
 import type { CourseSectionOption } from "@/data/cituCourses";
 import { transitions } from "@/lib/transitions";
@@ -27,7 +27,6 @@ export default function CourseCard({
   lecUnits = units,
   labUnits = 0,
   prerequisites = [],
-  term,
   sections = [],
   isLiveWits = false,
   index = 0,
@@ -79,7 +78,6 @@ export default function CourseCard({
   const handleSelectSection = (option: CourseSectionOption) => {
     if (option.isClosed) return;
     setSelectedSectionId(option.id);
-    // If already enrolled, immediately update the schedule grid & checkout slip
     if (isEnrolled) {
       syncWithSection(true, option);
     }
@@ -116,83 +114,70 @@ export default function CourseCard({
   return (
     <motion.article
       layout={!shouldReduceMotion}
-      initial={shouldReduceMotion ? false : { opacity: 0, y: 10 }}
+      initial={shouldReduceMotion ? false : { opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{
         ...transitions.spring,
-        delay: shouldReduceMotion ? 0 : Math.min(index, 6) * 0.04,
+        delay: shouldReduceMotion ? 0 : Math.min(index, 6) * 0.035,
       }}
-      whileHover={shouldReduceMotion ? undefined : { y: -2 }}
       className={[
-        "group relative flex flex-col justify-between rounded-xl border p-5 transition-colors duration-200",
+        "flex flex-col justify-between gap-4 rounded-xl border p-4 sm:p-5 transition-colors duration-150",
         isEnrolled
-          ? "border-maroon-border bg-maroon-tint/55"
+          ? "border-maroon-border bg-maroon-tint/50"
           : "border-border bg-surface hover:border-border-strong",
       ].join(" ")}
     >
-      {/* Top accent hairline when enrolled */}
-      <AnimatePresence>
-        {isEnrolled && (
-          <motion.span
-            aria-hidden="true"
-            initial={
-              shouldReduceMotion ? { opacity: 1 } : { scaleX: 0, opacity: 0 }
-            }
-            animate={{ scaleX: 1, opacity: 1 }}
-            exit={
-              shouldReduceMotion ? { opacity: 0 } : { scaleX: 0, opacity: 0 }
-            }
-            transition={transitions.smooth}
-            className="absolute inset-x-5 top-0 h-[2px] origin-left rounded-full bg-maroon"
-          />
-        )}
-      </AnimatePresence>
-
       <div>
-        {/* Top Row: Monospace Code + Unit Readout */}
-        <div className="flex items-start justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-1.5">
+        {/* Row 1: Code + Active Load badge | Units */}
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
             <span
               className={[
-                "inline-flex items-center rounded-md border px-2 py-0.5 font-mono text-xs font-semibold tracking-tight transition-colors",
-                isEnrolled
-                  ? "border-maroon-border bg-surface text-maroon"
-                  : "border-border bg-surface-subtle text-foreground",
+                "font-mono text-xs font-semibold tracking-tight",
+                isEnrolled ? "text-maroon" : "text-muted",
               ].join(" ")}
             >
               {code}
             </span>
-            {isLiveWits && (
-              <span className="inline-flex items-center gap-1 rounded border border-maroon-border bg-maroon-tint px-1.5 py-0.5 font-mono text-[10px] font-medium text-maroon">
-                <span className="h-1.5 w-1.5 rounded-full bg-maroon" />
-                LIVE WITS
-              </span>
-            )}
+
+            <AnimatePresence mode="wait">
+              {isEnrolled && (
+                <motion.span
+                  key="active-load-badge"
+                  initial={
+                    shouldReduceMotion
+                      ? { opacity: 1 }
+                      : { opacity: 0, scale: 0.9 }
+                  }
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={
+                    shouldReduceMotion
+                      ? { opacity: 0 }
+                      : { opacity: 0, scale: 0.9 }
+                  }
+                  transition={transitions.springSnappy}
+                  className="inline-flex items-center gap-1 rounded-full bg-maroon/10 px-2 py-0.5 text-[10.5px] font-medium text-maroon"
+                >
+                  <span className="h-1.5 w-1.5 rounded-full bg-maroon" />
+                  Active Load
+                </motion.span>
+              )}
+            </AnimatePresence>
           </div>
 
-          <div className="shrink-0 text-right">
-            <span className="font-mono text-sm font-semibold tabular-nums text-foreground">
-              {units} {units === 1 ? "Unit" : "Units"}
-            </span>
-            {(lecUnits > 0 || labUnits > 0) && (
-              <p className="font-mono text-[11px] tabular-nums text-subtle">
-                {lecUnits}L · {labUnits}Lab
-              </p>
-            )}
-          </div>
+          <span className="shrink-0 font-mono text-xs font-medium tabular-nums text-subtle">
+            {units} {units === 1 ? "Unit" : "Units"}
+          </span>
         </div>
 
-        {/* Course Title */}
-        <h2 className="mt-3 text-[16px] font-semibold leading-snug tracking-[-0.015em] text-foreground">
+        {/* Row 2: Course Title */}
+        <h2 className="mt-1.5 text-[15.5px] font-semibold leading-snug tracking-[-0.01em] text-foreground">
           {title}
         </h2>
 
-        {/* Section Picker */}
+        {/* Row 3: Section Pills + One-Line Schedule/Room */}
         {sections.length > 0 && (
-          <div className="mt-3.5">
-            <p className="mb-1.5 font-mono text-[10px] uppercase tracking-[0.08em] text-subtle">
-              Pick Section ({sections.length} available)
-            </p>
+          <div className="mt-3 space-y-2">
             <div className="flex flex-wrap gap-1.5">
               {sections.map((option) => {
                 const isSelected = activeSection?.id === option.id;
@@ -203,20 +188,21 @@ export default function CourseCard({
                     disabled={option.isClosed}
                     onClick={() => handleSelectSection(option)}
                     className={[
-                      "inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 font-mono text-[11px] transition-colors",
+                      "inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 font-mono text-[11px] transition-colors",
                       option.isClosed
                         ? "cursor-not-allowed border-border bg-surface-subtle/60 text-subtle line-through"
                         : isSelected
                           ? "cursor-pointer border-maroon bg-maroon text-white"
-                          : "cursor-pointer border-border bg-background text-foreground hover:border-border-strong",
+                          : "cursor-pointer border-border bg-background text-muted hover:border-border-strong hover:text-foreground",
                     ].join(" ")}
                   >
                     <span className="font-semibold">{option.section}</span>
                     <span
-                      className={[
-                        "text-[10px]",
-                        isSelected ? "text-white/80" : "text-subtle",
-                      ].join(" ")}
+                      className={
+                        isSelected
+                          ? "text-[10px] text-white/75"
+                          : "text-[10px] text-subtle"
+                      }
                     >
                       {option.isClosed
                         ? "Full"
@@ -226,100 +212,43 @@ export default function CourseCard({
                 );
               })}
             </div>
-          </div>
-        )}
 
-        {/* Active Section Details (Schedule, Room, Faculty) */}
-        {activeSection && (
-          <div className="mt-3 rounded-lg border border-border/80 bg-background/70 p-2.5 text-xs text-muted">
-            <div className="flex items-start gap-1.5">
-              <Clock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-subtle" />
-              <span className="leading-snug">{activeSection.schedule}</span>
-            </div>
-            <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1">
-              <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-muted">
-                <MapPin className="h-3.5 w-3.5 shrink-0 text-subtle" />
-                {activeSection.room}
-              </span>
-              {activeSection.faculty && (
-                <span className="inline-flex items-center gap-1 text-[11px] text-subtle">
-                  <User className="h-3 w-3 shrink-0" />
-                  <span className="truncate">{activeSection.faculty}</span>
-                </span>
-              )}
-            </div>
-          </div>
-        )}
-
-        {/* Prerequisites + Active Load Badge */}
-        <div className="mt-3.5 flex min-h-[24px] flex-wrap items-center justify-between gap-2">
-          {prerequisites.length > 0 ? (
-            <div className="flex flex-wrap items-center gap-1.5">
-              <span className="text-[11px] text-subtle">Pre-req:</span>
-              {prerequisites.map((pre) => (
-                <span
-                  key={pre}
-                  className="rounded border border-border bg-surface-subtle px-1.5 py-0.5 font-mono text-[10px] text-muted"
-                >
-                  {pre}
-                </span>
-              ))}
-            </div>
-          ) : (
-            <span className="text-[11px] text-subtle">
-              {term ?? "CIT-U Active Term"}
-            </span>
-          )}
-
-          <AnimatePresence mode="wait">
-            {isEnrolled && (
-              <motion.span
-                key="active-load-badge"
-                initial={
-                  shouldReduceMotion
-                    ? { opacity: 1 }
-                    : { opacity: 0, scale: 0.9, y: 2 }
-                }
-                animate={{ opacity: 1, scale: 1, y: 0 }}
-                exit={
-                  shouldReduceMotion
-                    ? { opacity: 0 }
-                    : { opacity: 0, scale: 0.9, y: -2 }
-                }
-                transition={transitions.springSnappy}
-                className="inline-flex items-center gap-1.5 rounded-full border border-maroon-border bg-surface px-2.5 py-0.5 text-[11px] font-medium text-maroon"
-              >
-                <span className="h-1.5 w-1.5 rounded-full bg-maroon" />
-                Active Load
-              </motion.span>
+            {activeSection && (
+              <p className="text-xs leading-relaxed text-muted">
+                {activeSection.schedule}
+                {activeSection.room && (
+                  <span className="font-mono text-[11px] text-subtle">
+                    {" "}
+                    · {activeSection.room}
+                  </span>
+                )}
+              </p>
             )}
-          </AnimatePresence>
-        </div>
+          </div>
+        )}
       </div>
 
-      {/* Action Footer */}
-      <div className="mt-4 border-t border-border/80 pt-3.5">
-        <motion.button
-          type="button"
-          onClick={handleToggleEnrollment}
-          whileTap={shouldReduceMotion ? undefined : { scale: 0.985 }}
-          transition={transitions.springSnappy}
-          aria-pressed={isEnrolled}
-          className={[
-            "flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-maroon",
-            isEnrolled
-              ? "border border-maroon-border bg-surface text-maroon hover:bg-maroon hover:text-white"
-              : "bg-foreground text-surface hover:bg-maroon",
-          ].join(" ")}
-        >
-          {isEnrolled ? (
-            <Check className="h-4 w-4 shrink-0" />
-          ) : (
-            <Plus className="h-4 w-4 shrink-0" />
-          )}
-          <span>{isEnrolled ? "Enrolled (Click to Drop)" : "Enroll Now"}</span>
-        </motion.button>
-      </div>
+      {/* Row 4: Action Button */}
+      <motion.button
+        type="button"
+        onClick={handleToggleEnrollment}
+        whileTap={shouldReduceMotion ? undefined : { scale: 0.985 }}
+        transition={transitions.springSnappy}
+        aria-pressed={isEnrolled}
+        className={[
+          "flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-maroon",
+          isEnrolled
+            ? "border border-maroon-border bg-surface text-maroon hover:bg-maroon hover:text-white"
+            : "bg-foreground text-surface hover:bg-maroon",
+        ].join(" ")}
+      >
+        {isEnrolled ? (
+          <Check className="h-3.5 w-3.5 shrink-0" />
+        ) : (
+          <Plus className="h-3.5 w-3.5 shrink-0" />
+        )}
+        <span>{isEnrolled ? "Enrolled (Click to Drop)" : "Enroll Now"}</span>
+      </motion.button>
     </motion.article>
   );
 }
