@@ -3,16 +3,7 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import {
-  Download,
-  ExternalLink,
-  Loader2,
-  LogOut,
-  Puzzle,
-  Radio,
-  RefreshCw,
-  X,
-} from "lucide-react";
+import { Download, Loader2, LogOut, Radio, X } from "lucide-react";
 import { useCourseLoad } from "@/components/CourseLoadProvider";
 import { transitions } from "@/lib/transitions";
 
@@ -59,11 +50,8 @@ export default function WitsConnectButton() {
   };
 
   const handleRecheck = () => {
-    const found = recheckExtension();
-    if (!found) {
-      setRecheckNotice(
-        "Extension not detected yet. After installing, refresh this page."
-      );
+    if (!recheckExtension()) {
+      setRecheckNotice("Not detected yet—refresh after installing.");
     } else {
       setRecheckNotice(null);
     }
@@ -92,7 +80,7 @@ export default function WitsConnectButton() {
       <div className="flex items-center gap-2">
         <span className="inline-flex items-center gap-1.5 rounded-full border border-maroon-border bg-maroon-tint px-2.5 py-1 font-mono text-[11px] font-medium text-maroon">
           <span className="h-1.5 w-1.5 rounded-full bg-maroon" />
-          <span className="hidden sm:inline">WITS Live ·</span>{" "}
+          <span className="hidden sm:inline">WITS ·</span>{" "}
           {witsSession.periodLabel}
         </span>
         <button
@@ -123,198 +111,108 @@ export default function WitsConnectButton() {
             exit={{ opacity: 0 }}
             transition={transitions.smooth}
             onClick={() => !submitting && setOpen(false)}
-            className="fixed inset-0 bg-foreground/35 backdrop-blur-[2px]"
+            className="fixed inset-0 bg-foreground/30 backdrop-blur-[2px]"
           />
 
           <motion.div
             initial={
               shouldReduceMotion
                 ? { opacity: 1 }
-                : { opacity: 0, scale: 0.96, y: 12 }
+                : { opacity: 0, scale: 0.97, y: 8 }
             }
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={
               shouldReduceMotion
                 ? { opacity: 0 }
-                : { opacity: 0, scale: 0.97, y: 8 }
+                : { opacity: 0, scale: 0.97, y: 6 }
             }
             transition={transitions.spring}
-            className="relative z-10 w-full max-w-sm overflow-hidden rounded-2xl border border-border bg-surface shadow-xl"
+            className="relative z-10 w-full max-w-xs rounded-xl border border-border bg-surface p-5 shadow-lg"
           >
-            <div className="h-1 w-full bg-maroon" />
+            <div className="flex items-center justify-between gap-2">
+              <h3
+                id="wits-connect-title"
+                className="text-sm font-semibold text-foreground"
+              >
+                {isExtensionAvailable
+                  ? "Sign in to CIT-U WITS"
+                  : "Wildcat One Extension Required"}
+              </h3>
+              <button
+                type="button"
+                onClick={() => setOpen(false)}
+                aria-label="Close modal"
+                className="cursor-pointer rounded-md p-1 text-subtle hover:bg-surface-subtle hover:text-foreground"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
 
             {isExtensionAvailable ? (
-              <div className="p-5">
-                <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <p className="font-mono text-[10px] uppercase tracking-[0.08em] text-maroon">
-                      Live CIT-U Offerings
-                    </p>
-                    <h3
-                      id="wits-connect-title"
-                      className="mt-0.5 text-base font-semibold tracking-tight text-foreground"
-                    >
-                      Connect CIT-U WITS Account
-                    </h3>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setOpen(false)}
-                    aria-label="Close WITS connect modal"
-                    className="cursor-pointer rounded-md p-1 text-subtle hover:bg-surface-subtle hover:text-foreground"
-                  >
-                    <X className="h-4 w-4" />
-                  </button>
-                </div>
+              <form onSubmit={handleSubmit} className="mt-4 space-y-3">
+                <input
+                  id="wits-id"
+                  type="text"
+                  required
+                  value={userId}
+                  onChange={(e) => setUserId(e.target.value)}
+                  placeholder="Student ID (e.g. 24-4339-705)"
+                  aria-label="Student ID Number"
+                  className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground placeholder:text-subtle focus:border-maroon focus:bg-surface focus:outline-none"
+                />
 
-                <p className="mt-2 text-xs leading-relaxed text-muted">
-                  Companion extension detected. Sign in with your CIT-U WITS
-                  Student ID to pull live sections, rooms, and open slots
-                  directly from CIT-U. Your credentials are never stored.
-                </p>
+                <input
+                  id="wits-pw"
+                  type="password"
+                  required
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Password"
+                  aria-label="WITS Password"
+                  className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground placeholder:text-subtle focus:border-maroon focus:bg-surface focus:outline-none"
+                />
 
-                <form onSubmit={handleSubmit} className="mt-4 space-y-3">
-                  <div>
-                    <label
-                      htmlFor="wits-id"
-                      className="block font-mono text-[11px] font-medium text-muted"
-                    >
-                      Student ID Number
-                    </label>
-                    <input
-                      id="wits-id"
-                      type="text"
-                      required
-                      value={userId}
-                      onChange={(e) => setUserId(e.target.value)}
-                      placeholder="e.g. 24-4339-705"
-                      className="mt-1 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground placeholder:text-subtle focus:border-maroon focus:bg-surface focus:outline-none"
-                    />
-                  </div>
-
-                  <div>
-                    <label
-                      htmlFor="wits-pw"
-                      className="block font-mono text-[11px] font-medium text-muted"
-                    >
-                      WITS Password
-                    </label>
-                    <input
-                      id="wits-pw"
-                      type="password"
-                      required
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      placeholder="••••••••"
-                      className="mt-1 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground placeholder:text-subtle focus:border-maroon focus:bg-surface focus:outline-none"
-                    />
-                  </div>
-
-                  {error && (
-                    <p className="rounded-lg border border-maroon-border bg-maroon-tint px-3 py-2 text-xs text-maroon">
-                      {error}
-                    </p>
-                  )}
-
-                  <button
-                    type="submit"
-                    disabled={submitting}
-                    className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-maroon px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-maroon-hover disabled:opacity-60"
-                  >
-                    {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
-                    <span>
-                      {submitting
-                        ? "Connecting to WITS..."
-                        : "Load Live Offerings"}
-                    </span>
-                  </button>
-                </form>
-              </div>
-            ) : (
-              <div className="p-5">
-                <div className="flex items-start justify-between gap-3">
-                  <div className="flex items-center gap-2.5">
-                    <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-maroon-border bg-maroon-tint text-maroon">
-                      <Puzzle className="h-4 w-4" />
-                    </span>
-                    <div>
-                      <p className="font-mono text-[10px] uppercase tracking-[0.08em] text-maroon">
-                        Companion Extension Required
-                      </p>
-                      <h3
-                        id="wits-connect-title"
-                        className="text-base font-semibold tracking-tight text-foreground"
-                      >
-                        Install Wildcat One Extension
-                      </h3>
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setOpen(false)}
-                    aria-label="Close extension prompt"
-                    className="cursor-pointer rounded-md p-1 text-subtle hover:bg-surface-subtle hover:text-foreground"
-                  >
-                    <X className="h-4 w-4" />
-                  </button>
-                </div>
-
-                <p className="mt-3 text-xs leading-relaxed text-muted">
-                  To fetch live course offerings, sections, and open slots
-                  directly from CIT-U WITS in your browser, install the Wildcat
-                  One companion extension first.
-                </p>
-
-                <ol className="mt-3.5 space-y-2 rounded-lg border border-border bg-background p-3 text-xs text-muted">
-                  <li className="flex gap-2">
-                    <span className="font-mono font-semibold text-maroon">
-                      01.
-                    </span>
-                    <span>Download and extract the Wildcat One extension.</span>
-                  </li>
-                  <li className="flex gap-2">
-                    <span className="font-mono font-semibold text-maroon">
-                      02.
-                    </span>
-                    <span>
-                      Open <code className="font-mono text-[11px] text-foreground">chrome://extensions</code>, enable Developer Mode, and click <strong className="font-medium text-foreground">Load unpacked</strong>.
-                    </span>
-                  </li>
-                  <li className="flex gap-2">
-                    <span className="font-mono font-semibold text-maroon">
-                      03.
-                    </span>
-                    <span>Refresh this page to sign in to CIT-U WITS.</span>
-                  </li>
-                </ol>
-
-                {recheckNotice && (
-                  <p className="mt-3 rounded-lg border border-border bg-surface-subtle px-3 py-2 text-[11px] text-muted">
-                    {recheckNotice}
-                  </p>
+                {error && (
+                  <p className="text-xs text-maroon">{error}</p>
                 )}
 
-                <div className="mt-4 flex flex-col gap-2">
-                  <a
-                    href={EXTENSION_DOWNLOAD_URL}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex w-full items-center justify-center gap-2 rounded-lg bg-maroon px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-maroon-hover"
-                  >
-                    <Download className="h-4 w-4" />
-                    <span>Download Companion Extension</span>
-                    <ExternalLink className="h-3.5 w-3.5 opacity-80" />
-                  </a>
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-maroon px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-maroon-hover disabled:opacity-60"
+                >
+                  {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
+                  <span>{submitting ? "Signing in..." : "Sign in"}</span>
+                </button>
+              </form>
+            ) : (
+              <div className="mt-3 space-y-3">
+                <p className="text-xs leading-relaxed text-muted">
+                  Install and load the Wildcat One browser extension to pull
+                  live CIT-U course offerings, then refresh this page.
+                </p>
 
-                  <button
-                    type="button"
-                    onClick={handleRecheck}
-                    className="flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-border bg-surface px-4 py-2 text-xs font-medium text-muted transition-colors hover:border-border-strong hover:text-foreground"
-                  >
-                    <RefreshCw className="h-3.5 w-3.5" />
-                    <span>I already installed it — Re-check</span>
-                  </button>
-                </div>
+                {recheckNotice && (
+                  <p className="text-xs text-muted">{recheckNotice}</p>
+                )}
+
+                <a
+                  href={EXTENSION_DOWNLOAD_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex w-full items-center justify-center gap-1.5 rounded-lg bg-maroon px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-maroon-hover"
+                >
+                  <Download className="h-3.5 w-3.5" />
+                  <span>Download Extension</span>
+                </a>
+
+                <button
+                  type="button"
+                  onClick={handleRecheck}
+                  className="w-full cursor-pointer py-1 text-center text-xs text-muted hover:text-foreground"
+                >
+                  Already installed? Re-check
+                </button>
               </div>
             )}
           </motion.div>

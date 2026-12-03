@@ -1,3 +1,4 @@
+import Image from "next/image";
 import CourseCard from "@/components/CourseCard";
 import { CourseLoadProvider } from "@/components/CourseLoadProvider";
 import EnrollmentCheckout from "@/components/EnrollmentCheckout";
@@ -10,19 +11,38 @@ export default function CoursesPage() {
   return (
     <CourseLoadProvider>
       <div className="flex-1 bg-background">
-        {/* Top Institution Bar with Optional Live CIT-U WITS Sync */}
-        <header className="border-b border-border bg-surface/85 backdrop-blur-sm">
+        {/* Official CIT-U Header Bar */}
+        <header className="border-b border-border bg-surface/95 backdrop-blur-sm">
+          <div className="h-[3px] w-full bg-maroon" />
           <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
-            <div className="flex items-center gap-2.5">
+            <div className="flex items-center gap-3">
+              <Image
+                src="/cit-logo.png"
+                alt="Cebu Institute of Technology – University"
+                width={210}
+                height={41}
+                priority
+                className="hidden h-9 w-auto sm:block"
+              />
+              <div className="flex items-center gap-2 sm:hidden">
+                <Image
+                  src="/cit-seal.png"
+                  alt="CIT-U Seal"
+                  width={28}
+                  height={28}
+                  priority
+                  className="h-7 w-7"
+                />
+                <span className="font-mono text-xs font-semibold tracking-tight text-maroon">
+                  CIT-U
+                </span>
+              </div>
               <span
                 aria-hidden="true"
-                className="h-2.5 w-2.5 rounded-full bg-maroon"
+                className="hidden h-5 w-px bg-border sm:inline-block"
               />
-              <span className="font-mono text-xs font-semibold tracking-tight text-foreground">
-                CIT-U · ENROLLMENT
-              </span>
-              <span className="hidden text-xs text-subtle md:inline">
-                / Study Load Checkout
+              <span className="hidden text-xs font-medium text-muted md:inline">
+                Study Load Planner
               </span>
             </div>
 
@@ -82,14 +102,23 @@ export default function CoursesPage() {
             <WeeklyScheduleGrid />
           </div>
 
-          {/* Quiet Footer */}
-          <footer className="mt-12 flex flex-col items-start justify-between gap-2 border-t border-border pt-6 text-xs text-subtle sm:flex-row sm:items-center">
-            <p>
-              Cebu Institute of Technology – University · Unofficial Study Load
-              Checkout
-            </p>
+          {/* Quiet Institutional Footer */}
+          <footer className="mt-12 flex flex-col items-start justify-between gap-3 border-t border-border pt-6 text-xs text-subtle sm:flex-row sm:items-center">
+            <div className="flex items-center gap-2.5">
+              <Image
+                src="/cit-seal.png"
+                alt="CIT-U Seal"
+                width={20}
+                height={20}
+                className="h-5 w-5 opacity-90"
+              />
+              <p>
+                Cebu Institute of Technology – University · N. Bacalso Ave.,
+                Cebu City
+              </p>
+            </div>
             <p className="font-mono text-[11px]">
-              AY 2026–2027 · BS Computer Engineering
+              AY 2026–2027 · College of Engineering and Architecture (BSCpE)
             </p>
           </footer>
         </main>

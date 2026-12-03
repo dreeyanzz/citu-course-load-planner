@@ -1,10 +1,10 @@
 "use client";
 
+import Image from "next/image";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   AlertTriangle,
   ArrowRight,
-  CheckCircle2,
   Printer,
   RotateCcw,
   Trash2,
@@ -308,8 +308,14 @@ export default function EnrollmentCheckout() {
 
               <div className="p-6">
                 <div className="flex items-start justify-between gap-4">
-                  <div className="flex items-center gap-2.5">
-                    <CheckCircle2 className="h-5 w-5 text-maroon" />
+                  <div className="flex items-center gap-3">
+                    <Image
+                      src="/cit-seal.png"
+                      alt="CIT-U Seal"
+                      width={34}
+                      height={34}
+                      className="h-8 w-8 shrink-0"
+                    />
                     <div>
                       <p className="font-mono text-[11px] uppercase tracking-[0.08em] text-maroon">
                         Study Load Confirmed
