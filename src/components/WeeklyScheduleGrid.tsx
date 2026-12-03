@@ -82,7 +82,7 @@ interface PlottedBlock {
   title: string;
   section?: string;
   room?: string;
-  type: "Lec" | "Lab";
+  type: "Lecture" | "Laboratory";
   day: DayCode;
   startMinutes: number;
   endMinutes: number;
@@ -171,7 +171,8 @@ export default function WeeklyScheduleGrid() {
   enrolledCourses.forEach((course, courseIdx) => {
     for (const slot of course.slots ?? []) {
       const duration = Math.max(0, slot.endMinutes - slot.startMinutes);
-      const schedType: "Lec" | "Lab" = slot.type === "LAB" ? "Lab" : "Lec";
+      const schedType: "Lecture" | "Laboratory" =
+        slot.type === "LAB" ? "Laboratory" : "Lecture";
       for (const day of slot.days) {
         if (!(day in rawByDay)) continue;
         totalWeeklyMinutes += duration;
@@ -476,7 +477,7 @@ export default function WeeklyScheduleGrid() {
                               "inline-flex items-center rounded-[3px] px-1.5 py-[1px] text-[8.5px] font-bold uppercase tracking-[0.25px] leading-tight",
                               block.hasConflict
                                 ? "bg-white/20 text-white"
-                                : block.type === "Lab"
+                                : block.type === "Laboratory"
                                   ? "bg-amber-700/15 text-amber-900"
                                   : "bg-black/8 text-foreground/85",
                             ].join(" ")}

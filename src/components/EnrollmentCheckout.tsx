@@ -98,7 +98,7 @@ export default function EnrollmentCheckout() {
               </span>
             </div>
             <span className="font-mono text-[11px] tabular-nums text-muted">
-              {enrolledLecUnits}L · {enrolledLabUnits}Lab
+              {enrolledLecUnits} lecture · {enrolledLabUnits} laboratory
             </span>
           </div>
 
@@ -212,7 +212,7 @@ export default function EnrollmentCheckout() {
 
                     <div className="flex shrink-0 items-center gap-2">
                       <span className="font-mono text-xs font-medium tabular-nums text-foreground">
-                        {course.units}u
+                        {course.units} {course.units === 1 ? "unit" : "units"}
                       </span>
                       <button
                         type="button"
@@ -407,13 +407,14 @@ export default function EnrollmentCheckout() {
                       : "courses"}
                     {" · "}
                     <span className="font-mono text-xs">
-                      {checkoutReceipt.totalLecUnits}L /{" "}
-                      {checkoutReceipt.totalLabUnits}Lab
+                      {checkoutReceipt.totalLecUnits} lecture ·{" "}
+                      {checkoutReceipt.totalLabUnits} laboratory
                     </span>
                     )
                   </span>
                   <span className="font-mono text-base font-semibold tabular-nums text-maroon">
-                    {checkoutReceipt.totalUnits} Units
+                    {checkoutReceipt.totalUnits}{" "}
+                    {checkoutReceipt.totalUnits === 1 ? "unit" : "units"}
                   </span>
                 </div>
 
