@@ -27,13 +27,11 @@ export default function LoadSummaryBar() {
     const catalog = load?.witsCatalog ?? [];
     if (!liveQuery.trim()) return [];
     const q = liveQuery.trim().toLowerCase();
-    return catalog
-      .filter(
-        (c) =>
-          c.courseCode.toLowerCase().includes(q) ||
-          c.courseName.toLowerCase().includes(q)
-      )
-      .slice(0, 6);
+    return catalog.filter(
+      (c) =>
+        c.courseCode.toLowerCase().includes(q) ||
+        c.courseName.toLowerCase().includes(q)
+    );
   }, [load?.witsCatalog, liveQuery]);
 
   const quickPickItems = useMemo(() => {
@@ -144,40 +142,48 @@ export default function LoadSummaryBar() {
           </div>
 
           {witsMatches.length > 0 && (
-            <ul className="mt-2.5 divide-y divide-border/70 overflow-hidden rounded-lg border border-border bg-background/60">
-              {witsMatches.map((item) => {
-                const isLoading = loadingLiveCode === item.courseCode;
-                return (
-                  <li
-                    key={item.idCourse}
-                    className="flex items-center justify-between gap-3 px-3 py-2 text-xs"
-                  >
-                    <div className="min-w-0">
-                      <span className="font-mono font-semibold text-foreground">
-                        {item.courseCode}
-                      </span>
-                      <span className="ml-2 text-muted">{item.courseName}</span>
-                    </div>
-                    <button
-                      type="button"
-                      disabled={isLoading}
-                      onClick={() => {
-                        fetchLiveCourseOfferings(item);
-                        setLiveQuery("");
-                      }}
-                      className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-md border border-maroon-border bg-maroon-tint px-2.5 py-1 font-medium text-maroon transition-colors hover:bg-maroon hover:text-white disabled:opacity-50"
+            <div className="mt-2.5 overflow-hidden rounded-lg border border-border bg-background/60">
+              <div className="border-b border-border/70 bg-surface-subtle/60 px-3 py-1.5 font-mono text-[10.5px] text-subtle">
+                {witsMatches.length}{" "}
+                {witsMatches.length === 1 ? "course" : "courses"} found
+              </div>
+              <ul className="max-h-72 divide-y divide-border/70 overflow-y-auto">
+                {witsMatches.map((item) => {
+                  const isLoading = loadingLiveCode === item.courseCode;
+                  return (
+                    <li
+                      key={item.idCourse}
+                      className="flex items-center justify-between gap-3 px-3 py-2 text-xs"
                     >
-                      {isLoading ? (
-                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                      ) : (
-                        <Plus className="h-3.5 w-3.5" />
-                      )}
-                      <span>Load Sections</span>
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
+                      <div className="min-w-0">
+                        <span className="font-mono font-semibold text-foreground">
+                          {item.courseCode}
+                        </span>
+                        <span className="ml-2 text-muted">
+                          {item.courseName}
+                        </span>
+                      </div>
+                      <button
+                        type="button"
+                        disabled={isLoading}
+                        onClick={() => {
+                          fetchLiveCourseOfferings(item);
+                          setLiveQuery("");
+                        }}
+                        className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-md border border-maroon-border bg-maroon-tint px-2.5 py-1 font-medium text-maroon transition-colors hover:bg-maroon hover:text-white disabled:opacity-50"
+                      >
+                        {isLoading ? (
+                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                        ) : (
+                          <Plus className="h-3.5 w-3.5" />
+                        )}
+                        <span>Load Sections</span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
           )}
 
           {witsError && (
